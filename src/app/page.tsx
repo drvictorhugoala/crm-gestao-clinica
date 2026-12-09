@@ -17,7 +17,7 @@ import { AcessoIndisponivel, Cartao, Selo, SeloAtrasado, Titulo, Vazio } from ".
 async function VisaoDoDiaConteudo() {
   const ctx = await carregarContexto();
   const { dados, agora, fuso, membro } = ctx;
-  if (!membro) return <AcessoIndisponivel emTeste={ctx.pessoasDoSeletor.length > 0} />;
+  if (!membro) return <AcessoIndisponivel motivo={ctx.motivoSemAcesso} />;
   const nomes = mapasDeNomes(ctx);
   const hoje = diaNoFuso(agora, fuso);
   const amanha = somarDias(hoje, 1);
@@ -61,7 +61,7 @@ async function VisaoDoDiaConteudo() {
 
   return (
     <div>
-      <Titulo titulo="Visão do dia" descricao={`Olá, ${membro.full_name}. Os dados desta tela são fictícios.`} />
+      <Titulo titulo="Visão do dia" descricao={`Olá, ${membro.full_name}.`} />
 
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         {numeros.map((n) => (

@@ -7,8 +7,8 @@ import { MODULOS_OPCIONAIS } from "../../_componentes/menu";
 import { AcessoIndisponivel, Cartao, Titulo } from "../../_componentes/ui";
 
 async function ModuloOpcionalConteudo({ params }: PageProps<"/modulos/[modulo]">) {
-  const { membro, pessoasDoSeletor } = await carregarContexto();
-  if (!membro) return <AcessoIndisponivel emTeste={pessoasDoSeletor.length > 0} />;
+  const { membro, motivoSemAcesso } = await carregarContexto();
+  if (!membro) return <AcessoIndisponivel motivo={motivoSemAcesso} />;
   const { modulo } = await params;
   const item = MODULOS_OPCIONAIS.find((m) => m.slug === modulo);
   if (!item || !podeAcessar(membro?.role, item.area)) notFound();

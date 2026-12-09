@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 export function Titulo({ titulo, descricao, acoes }: { titulo: string; descricao?: string; acoes?: ReactNode }) {
@@ -61,14 +62,17 @@ export function Aviso({ children }: { children: ReactNode }) {
   );
 }
 
-export function AcessoIndisponivel({ emTeste }: { emTeste: boolean }) {
+/**
+ * Sem acesso: sem login vai para a página de entrada; sem configuração
+ * completa, avisa e não mostra nada.
+ */
+export function AcessoIndisponivel({ motivo }: { motivo: "configuracao" | "login" | null }) {
+  if (motivo !== "configuracao") redirect("/entrar");
   return (
     <div className="mx-auto mt-10 max-w-md rounded-[20px] border border-marca-azul/10 bg-white p-6 text-center">
-      <h1 className="font-display font-display text-lg font-semibold text-marca-azul">Acesso indisponível</h1>
+      <h1 className="font-display text-lg font-semibold text-marca-azul">Acesso indisponível</h1>
       <p className="mt-2 text-sm text-marca-azul-medio">
-        {emTeste
-          ? "Este acesso não está ativo, então o sistema não mostra nenhum dado. Escolha outra pessoa no seletor."
-          : "O login por convite chega na Etapa 4. Até lá, o sistema só abre em modo de teste no computador."}
+        A configuração do sistema está incompleta, então ninguém entra. Confira as variáveis do arquivo .env.
       </p>
     </div>
   );

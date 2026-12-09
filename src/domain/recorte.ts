@@ -118,7 +118,7 @@ export function recortarPorPerfil(
   }
 
   const ids = new Set(ativos.map((p) => p.id));
-  return {
+  const resultado: DadosRecortados = {
     organizacao: dados.organizacao,
     equipe: perfil === "gestor" ? dados.equipe : [],
     pessoas,
@@ -131,4 +131,21 @@ export function recortarPorPerfil(
     consultas: dados.consultas.filter((c) => ids.has(c.patient_id)),
     tarefas: dados.tarefas.filter((t) => t.patient_id === null || ids.has(t.patient_id)),
   };
+  return perfil === "recepcao" ? zerarValores(resultado) : resultado;
+}
+
+/**
+ * Para a recepção, todo campo de valor em dinheiro (nome terminado em
+ * "_cents", como manda a regra de valores em centavos) sai zerado.
+ */
+export function zerarValores<T>(dados: T): T {
+  if (Array.isArray(dados)) return dados.map((d) => zerarValores(d)) as T;
+  if (dados !== null && typeof dados === "object") {
+    const saida: Record<string, unknown> = {};
+    for (const [chave, valor] of Object.entries(dados)) {
+      saida[chave] = chave.endsWith("_cents") && typeof valor === "number" ? 0 : zerarValores(valor);
+    }
+    return saida as T;
+  }
+  return dados;
 }

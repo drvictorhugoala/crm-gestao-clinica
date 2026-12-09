@@ -83,3 +83,12 @@ describe("podeAcessar", () => {
     expect(podeAcessar(undefined, "pacientes")).toBe(false);
   });
 });
+
+describe("valores para a recepção", () => {
+  it("todo campo em centavos sai zerado, em qualquer nível", async () => {
+    const { zerarValores } = await import("./recorte");
+    const entrada = { nome: "Consulta fictícia", price_cents: 35000, itens: [{ amount_cents: 1200, qtd: 2 }] };
+    expect(zerarValores(entrada)).toEqual({ nome: "Consulta fictícia", price_cents: 0, itens: [{ amount_cents: 0, qtd: 2 }] });
+    expect(entrada.price_cents).toBe(35000);
+  });
+});

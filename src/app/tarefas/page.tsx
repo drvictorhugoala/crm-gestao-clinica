@@ -10,7 +10,7 @@ import { AcessoIndisponivel, BotaoFuturo, Cartao, Titulo, Vazio } from "../_comp
 async function TarefasConteudo({ searchParams }: PageProps<"/tarefas">) {
   const ctx = await carregarContexto();
   const { dados, agora, fuso, membro } = ctx;
-  if (!membro) return <AcessoIndisponivel emTeste={ctx.pessoasDoSeletor.length > 0} />;
+  if (!membro) return <AcessoIndisponivel motivo={ctx.motivoSemAcesso} />;
   const nomes = mapasDeNomes(ctx);
   const sp = await searchParams;
   const todas = sp.escopo === "todas";

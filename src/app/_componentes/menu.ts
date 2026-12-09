@@ -13,6 +13,7 @@ export const MENU_NUCLEO: ItemMenu[] = [
   { href: "/funil", rotulo: "Funil", area: "funil" },
   { href: "/tarefas", rotulo: "Tarefas", area: "tarefas" },
   { href: "/equipe", rotulo: "Equipe", area: "equipe" },
+  { href: "/auditoria", rotulo: "Auditoria", area: "auditoria" },
 ];
 
 export interface ModuloOpcional {

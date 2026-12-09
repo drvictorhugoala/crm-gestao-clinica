@@ -13,7 +13,7 @@ import { AcessoIndisponivel, BotaoFuturo, Cartao, Selo, SeloAtrasado, Vazio } fr
 async function FichaDoPacienteConteudo({ params }: PageProps<"/pacientes/[id]">) {
   const ctx = await carregarContexto();
   const { dados, agora, fuso, membro } = ctx;
-  if (!membro) return <AcessoIndisponivel emTeste={ctx.pessoasDoSeletor.length > 0} />;
+  if (!membro) return <AcessoIndisponivel motivo={ctx.motivoSemAcesso} />;
   const { id } = await params;
 
   // Ficha fora do recorte e ficha inexistente têm a mesma resposta.

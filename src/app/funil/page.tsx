@@ -22,7 +22,7 @@ function tempoNaEtapa(horas: number): string {
 async function FunilConteudo({ searchParams }: PageProps<"/funil">) {
   const ctx = await carregarContexto();
   const { dados, agora, membro } = ctx;
-  if (!membro) return <AcessoIndisponivel emTeste={ctx.pessoasDoSeletor.length > 0} />;
+  if (!membro) return <AcessoIndisponivel motivo={ctx.motivoSemAcesso} />;
   const nomes = mapasDeNomes(ctx);
   const sp = await searchParams;
   const filtro = FILTROS.find((f) => f.id === sp.filtro)?.id ?? "todos";

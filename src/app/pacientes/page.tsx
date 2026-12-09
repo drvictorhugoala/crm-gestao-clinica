@@ -9,7 +9,7 @@ import { AcessoIndisponivel, BotaoFuturo, Selo, Titulo, Vazio } from "../_compon
 async function PacientesConteudo({ searchParams }: PageProps<"/pacientes">) {
   const ctx = await carregarContexto();
   const { dados, membro } = ctx;
-  if (!membro) return <AcessoIndisponivel emTeste={ctx.pessoasDoSeletor.length > 0} />;
+  if (!membro) return <AcessoIndisponivel motivo={ctx.motivoSemAcesso} />;
   const nomes = mapasDeNomes(ctx);
   const sp = await searchParams;
   const busca = typeof sp.busca === "string" ? sp.busca.trim() : "";
