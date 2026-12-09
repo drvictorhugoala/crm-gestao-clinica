@@ -85,6 +85,10 @@ src/ai/              instruções dos agentes e chamadas à API de IA
 supabase/migrations/ mudanças do banco, sempre aditivas
 ```
 
+## Identidade visual
+
+As telas seguem o Manual de Identidade Visual do Dr. Victor (v1.0). As cores e fontes estão em `src/app/globals.css` (prefixo `marca-`) e o ícone em `public/marca/`. Regras que valem aqui: azul sustenta e dourado marca; dourado sobre fundo claro só em formas (réguas, filetes), nunca em texto; texto secundário sobre claro em azul médio, nunca no cinza; títulos em Poppins e textos em Inter; foco visível de 3 px em dourado claro.
+
 ## Comandos
 
 - `npm run dev`: abre o sistema em http://localhost:3000
