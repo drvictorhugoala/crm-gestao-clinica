@@ -181,7 +181,7 @@ export async function reativar(_: EstadoForm, dados: FormData): Promise<EstadoFo
   if (error) return { erro: "Não foi possível reativar. Tente de novo." };
   await registrarAuditoria(g.banco, { organizationId: g.org.id, actorId: g.membro.id, action: "reativacao", targetType: "staff_member", targetId: pessoa.id, outcome: `agora: ${nova}` });
   revalidatePath("/equipe");
-  return { ok: nova === "ativo" ? "Acesso reativado." : "Acesso reativado como convidado: use "Reenviar convite"." };
+  return { ok: nova === "ativo" ? "Acesso reativado." : "Acesso reativado como convidado: use o botão Reenviar convite." };
 }
 
 export async function mudarPerfil(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
