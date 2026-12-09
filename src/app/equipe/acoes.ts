@@ -14,6 +14,8 @@ import {
 import { podeAcessar } from "@/domain/recorte";
 import type { MembroEquipe } from "@/domain/tipos";
 import { registrarAuditoria } from "@/server/auditoria";
+import { enviarEmail } from "@/server/email";
+import { montarEmailConvite } from "@/server/email-convite";
 import { enderecoDoSistema, exigirMembroAtivo, type Ambiente } from "@/server/sessao";
 import type { EstadoForm } from "../_componentes/formulario";
 
@@ -41,6 +43,23 @@ async function exigirGestor(): Promise<Gestor | null> {
 }
 
 const SEM_PERMISSAO: EstadoForm = { erro: "Você não tem permissão para isso." };
+
+const ROTULO: Record<string, string> = { gestor: "Gestor", medico: "Médico", recepcao: "Recepção" };
+
+/**
+ * Entrega o link: por e-mail, se o envio estiver configurado; senão (ou se o
+ * envio falhar), mostra o link na tela para o gestor mandar.
+ */
+async function entregarLink(g: Gestor, p: { staffId: string; nome: string; email: string; perfil: string; link: string }): Promise<EstadoForm> {
+  if (g.config.email) {
+    const conteudo = montarEmailConvite({ nome: p.nome, clinica: g.org.name, perfil: ROTULO[p.perfil] ?? p.perfil, link: p.link });
+    const chaveUnica = `convite:${p.staffId}:${p.link.slice(-24)}`;
+    const enviado = await enviarEmail(g.config.email, { para: p.email, assunto: conteudo.assunto, texto: conteudo.texto, html: conteudo.html, chaveUnica });
+    if (enviado) return { ok: `Convite enviado por e-mail para ${p.email}.` };
+    return { erro: "O e-mail não pôde ser enviado agora. Mande este link à pessoa.", link: p.link };
+  }
+  return { ok: "Convite criado.", link: p.link };
+}
 
 /** Gera o link de primeiro acesso (sem e-mail: o gestor copia e envia). */
 async function gerarLink(g: Gestor, email: string): Promise<{ link: string; authUserId: string } | null> {
@@ -96,9 +115,10 @@ export async function convidar(_: EstadoForm, dados: FormData): Promise<EstadoFo
     .single();
   if (error || !novo) return { erro: "Não foi possível salvar o convite. Tente de novo." };
 
-  await registrarAuditoria(g.banco, { organizationId: g.org.id, actorId: g.membro.id, action: "convite", targetType: "staff_member", targetId: novo.id, outcome: `perfil ${pedido.perfil}` });
+  const resultado = await entregarLink(g, { staffId: novo.id, nome: pedido.nome.trim(), email, perfil: pedido.perfil, link: gerado.link });
+  await registrarAuditoria(g.banco, { organizationId: g.org.id, actorId: g.membro.id, action: "convite", targetType: "staff_member", targetId: novo.id, outcome: `perfil ${pedido.perfil}; ${resultado.link ? "link mostrado na tela" : "enviado por e-mail"}` });
   revalidatePath("/equipe");
-  return { ok: "Convite criado.", link: gerado.link };
+  return resultado;
 }
 
 function alvo(g: Gestor, dados: FormData): MembroEquipe | null {
@@ -114,8 +134,9 @@ export async function reenviarConvite(_: EstadoForm, dados: FormData): Promise<E
   if (!podeConvidarMais(await convitesNaUltimaHora(g))) return { erro: "Limite de 20 convites por hora atingido. Tente mais tarde." };
   const gerado = await gerarLink(g, normalizarEmail(pessoa.email));
   if (!gerado || gerado.authUserId !== g.authIds.get(pessoa.id)) return { erro: "Não foi possível gerar um novo link." };
-  await registrarAuditoria(g.banco, { organizationId: g.org.id, actorId: g.membro.id, action: "convite_reenviado", targetType: "staff_member", targetId: pessoa.id, outcome: "novo link gerado" });
-  return { ok: "Novo link gerado.", link: gerado.link };
+  const resultado = await entregarLink(g, { staffId: pessoa.id, nome: pessoa.full_name, email: normalizarEmail(pessoa.email), perfil: pessoa.role, link: gerado.link });
+  await registrarAuditoria(g.banco, { organizationId: g.org.id, actorId: g.membro.id, action: "convite_reenviado", targetType: "staff_member", targetId: pessoa.id, outcome: resultado.link ? "link mostrado na tela" : "enviado por e-mail" });
+  return resultado;
 }
 
 export async function suspender(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
@@ -160,7 +181,7 @@ export async function reativar(_: EstadoForm, dados: FormData): Promise<EstadoFo
   if (error) return { erro: "Não foi possível reativar. Tente de novo." };
   await registrarAuditoria(g.banco, { organizationId: g.org.id, actorId: g.membro.id, action: "reativacao", targetType: "staff_member", targetId: pessoa.id, outcome: `agora: ${nova}` });
   revalidatePath("/equipe");
-  return { ok: nova === "ativo" ? "Acesso reativado." : "Acesso reativado como convidado: gere um novo link." };
+  return { ok: nova === "ativo" ? "Acesso reativado." : "Acesso reativado como convidado: use "Reenviar convite"." };
 }
 
 export async function mudarPerfil(_: EstadoForm, dados: FormData): Promise<EstadoForm> {

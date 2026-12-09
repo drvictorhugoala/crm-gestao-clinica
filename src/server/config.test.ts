@@ -26,4 +26,10 @@ describe("configuração", () => {
     expect(c?.appUrl).toBe("http://localhost:3000");
     expect(c?.codigoPrimeiroGestor).toBeNull();
   });
+
+  it("e-mail só liga com chave e remetente juntos", () => {
+    expect(lerConfiguracao(completo)?.email).toBeNull();
+    expect(lerConfiguracao({ ...completo, EMAIL_API_KEY: "chave-ficticia" })?.email).toBeNull();
+    expect(lerConfiguracao({ ...completo, EMAIL_API_KEY: "chave-ficticia", EMAIL_FROM: "CRM <convites@exemplo.test>" })?.email?.remetente).toBe("CRM <convites@exemplo.test>");
+  });
 });

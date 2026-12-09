@@ -55,10 +55,10 @@ async function EquipeConteudo() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <EscolhaPerfil medicos={dados.medicos} />
-              <BotaoEnviar>Gerar convite</BotaoEnviar>
+              <BotaoEnviar>Enviar convite</BotaoEnviar>
             </div>
             <p className="text-xs text-marca-azul-medio">
-              Por enquanto o sistema não manda e-mail: ele mostra o link de primeiro acesso para você enviar à pessoa.
+              O link de primeiro acesso vai por e-mail. Se o envio não estiver configurado ou falhar, o link aparece aqui para você mandar à pessoa.
             </p>
           </Formulario>
         </Cartao>
@@ -92,7 +92,7 @@ async function EquipeConteudo() {
                         <div className="flex flex-col gap-2">
                           {m.status === "convidado" ? (
                             <Formulario acao={reenviarConvite} ocultos={{ id: m.id }} className="flex flex-col gap-1">
-                              <BotaoEnviar discreto>Gerar novo link</BotaoEnviar>
+                              <BotaoEnviar discreto>Reenviar convite</BotaoEnviar>
                             </Formulario>
                           ) : null}
                           {m.status === "suspenso" ? (

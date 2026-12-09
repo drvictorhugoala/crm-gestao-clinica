@@ -12,6 +12,8 @@ export interface Configuracao {
   appUrl: string | null;
   /** Código da página de uso único que cria o primeiro gestor. */
   codigoPrimeiroGestor: string | null;
+  /** Envio de e-mail (Resend). Sem as duas variáveis, o convite mostra o link na tela. */
+  email: { chave: string; remetente: string } | null;
 }
 
 export function lerConfiguracao(env: Record<string, string | undefined>): Configuracao | null {
@@ -28,5 +30,6 @@ export function lerConfiguracao(env: Record<string, string | undefined>): Config
     organizacao,
     appUrl: v("APP_URL")?.replace(/\/+$/, "") ?? null,
     codigoPrimeiroGestor: v("PRIMEIRO_GESTOR_CODIGO"),
+    email: v("EMAIL_API_KEY") && v("EMAIL_FROM") ? { chave: v("EMAIL_API_KEY")!, remetente: v("EMAIL_FROM")! } : null,
   };
 }
