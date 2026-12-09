@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/*
+ * Identidade visual do Dr. Victor (Manual v1.0 e marca.tokens.json).
+ * Azul sustenta, dourado marca. Dourado sobre fundo claro só em formas,
+ * nunca em texto. Texto secundário sobre claro: azul médio (nunca o cinza).
+ */
+@theme inline {
+  --color-marca-azul: #3b4259;
+  --color-marca-azul-medio: #5c6273;
+  --color-marca-dourado: #bf8e63;
+  --color-marca-dourado-claro: #d2b093;
+  --color-marca-offwhite: #f2f2f2;
+  --color-marca-cinza: #a6a6a6;
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-poppins);
+}
+
+body {
+  background: #f2f2f2;
+  color: #3b4259;
+}
+
+/* Foco visível: contorno de 3 px em dourado claro (manual, página 17). */
+:focus-visible {
+  outline: 3px solid #d2b093;
+  outline-offset: 2px;
+}
