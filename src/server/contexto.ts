@@ -7,7 +7,6 @@ import type { MembroEquipe } from "@/domain/tipos";
 
 /** Cookie do seletor de perfil. Só tem efeito em desenvolvimento. */
 export const COOKIE_PESSOA_DEV = "crm-dev-pessoa";
-const PESSOA_PADRAO_DEV = "eq-paulo";
 
 export function seletorDePerfilLigado(): boolean {
   return process.env.NODE_ENV === "development";
@@ -20,6 +19,8 @@ export interface Contexto {
   membro: MembroEquipe | null;
   /** Lista para o seletor de perfil (vazia fora do desenvolvimento). */
   pessoasDoSeletor: Pick<MembroEquipe, "id" | "full_name" | "role" | "status">[];
+  /** Quem está escolhido no seletor, mesmo que o acesso não esteja ativo. */
+  escolhidaNoSeletor: string | null;
   dados: DadosRecortados;
 }
 
@@ -35,9 +36,10 @@ export async function carregarContexto(): Promise<Contexto> {
   const todos = await repositorio.carregarDados(agora);
 
   let membro: MembroEquipe | null = null;
+  let escolhidaNoSeletor: string | null = null;
   if (seletorDePerfilLigado()) {
-    const id = loja.get(COOKIE_PESSOA_DEV)?.value ?? PESSOA_PADRAO_DEV;
-    membro = todos.equipe.find((m) => m.id === id) ?? null;
+    escolhidaNoSeletor = loja.get(COOKIE_PESSOA_DEV)?.value ?? pessoaPadraoDev(todos.equipe);
+    membro = todos.equipe.find((m) => m.id === escolhidaNoSeletor) ?? null;
   }
 
   const dados = recortarPorPerfil(todos, membro);
@@ -50,12 +52,12 @@ export async function carregarContexto(): Promise<Contexto> {
     pessoasDoSeletor: seletorDePerfilLigado()
       ? todos.equipe.map(({ id, full_name, role, status }) => ({ id, full_name, role, status }))
       : [],
+    escolhidaNoSeletor,
     dados,
   };
 }
 
-/** Para o seletor mostrar quem está escolhido, mesmo que o acesso não esteja ativo. */
-export async function pessoaEscolhidaNoSeletor(): Promise<string | null> {
-  if (!seletorDePerfilLigado()) return null;
-  return (await cookies()).get(COOKIE_PESSOA_DEV)?.value ?? PESSOA_PADRAO_DEV;
+/** No desenvolvimento, sem escolha no seletor, entra o primeiro gestor ativo. */
+function pessoaPadraoDev(equipe: MembroEquipe[]): string | null {
+  return equipe.find((m) => m.role === "gestor" && m.status === "ativo")?.id ?? null;
 }
