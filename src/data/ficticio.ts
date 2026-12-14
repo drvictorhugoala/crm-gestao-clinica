@@ -119,6 +119,8 @@ export function gerarDadosFicticios(agora: Date): DadosCrm {
       opt_out_at: p.descadastro ? horasAtras(agora, p.horasNaEtapa) : null,
       created_at: criado,
       deleted_at: null,
+      absorbed_at: null,
+      merged_into_id: null,
     });
     eventos.push({ id: `ev-${p.id}-contato`, patient_id: p.id, kind: "contato", summary: `Primeiro contato (origem: ${p.origem})`, actor_id: "eq-marina", created_at: criado });
 
@@ -161,7 +163,7 @@ export function gerarDadosFicticios(agora: Date): DadosCrm {
   ];
 
   return {
-    organizacao: { id: ORG, name: "Clínica Aurora (fictícia)", timezone: FUSO_FICTICIO },
+    organizacao: { id: ORG, name: "Clínica Aurora (fictícia)", timezone: FUSO_FICTICIO, identity_mode: "simular", default_area_code: "61" },
     equipe,
     medicos: [
       { id: "med-helena", nome: "Dra. Helena Lima" },

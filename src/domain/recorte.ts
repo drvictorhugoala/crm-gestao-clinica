@@ -42,6 +42,7 @@ export type Area =
   | "visao-do-dia"
   | "agenda"
   | "pacientes"
+  | "duplicadas"
   | "funil"
   | "tarefas"
   | "equipe"
@@ -50,6 +51,8 @@ export type Area =
   | "contratos";
 
 const AREAS_SO_GESTOR: Area[] = ["equipe", "auditoria", "financeiro", "contratos"];
+/** Fichas duplicadas e fila de revisão: trabalho da recepção, com o gestor. */
+const AREAS_SEM_MEDICO: Area[] = ["duplicadas"];
 
 /** Quem pode abrir cada área. Na dúvida, nega. */
 export function podeAcessar(perfil: Perfil | null | undefined, area: Area): boolean {
@@ -57,7 +60,24 @@ export function podeAcessar(perfil: Perfil | null | undefined, area: Area): bool
     return false;
   }
   if (AREAS_SO_GESTOR.includes(area)) return perfil === "gestor";
+  if (AREAS_SEM_MEDICO.includes(area)) return perfil !== "medico";
   return true;
+}
+
+/**
+ * Quem pode ver e mexer numa ficha: gestor e recepção, todas; médico, só as
+ * suas. Mesma regra do recorte, para as ações que não carregam tudo.
+ */
+export function podeVerPaciente(
+  membro: MembroEquipe | null | undefined,
+  paciente: Pick<Paciente, "organization_id" | "doctor_id" | "deleted_at" | "absorbed_at">,
+): boolean {
+  if (!membro || membro.status !== "ativo") return false;
+  if (membro.organization_id !== paciente.organization_id) return false;
+  if (paciente.deleted_at !== null || paciente.absorbed_at !== null) return false;
+  if (membro.role === "gestor" || membro.role === "recepcao") return true;
+  if (membro.role === "medico") return membro.doctor_id !== null && paciente.doctor_id === membro.doctor_id;
+  return false;
 }
 
 function vazio(dados: DadosCrm): DadosRecortados {
@@ -93,7 +113,8 @@ export function recortarPorPerfil(
   if (membro.organization_id !== dados.organizacao.id) return vazio(dados);
 
   const pessoas = dados.equipe.map((m) => ({ id: m.id, full_name: m.full_name }));
-  const ativos = dados.pacientes.filter((p) => p.deleted_at === null);
+  // Ficha excluída ou absorvida numa junção não aparece para ninguém.
+  const ativos = dados.pacientes.filter((p) => p.deleted_at === null && p.absorbed_at === null);
 
   if (perfil === "medico") {
     if (!membro.doctor_id) return vazio(dados);

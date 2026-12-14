@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "next typegen && tsc --noEmit",
-    "seed:demo:gerar": "tsx scripts/gerar-seed-demo.ts"
+    "seed:demo:gerar": "tsx scripts/gerar-seed-demo.ts",
+    "importar": "tsx scripts/importar-pacientes.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

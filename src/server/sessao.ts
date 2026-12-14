@@ -1,26 +1,22 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
-import { COLUNAS, paraMembro } from "@/data/linhas";
-import type { MembroEquipe } from "@/domain/tipos";
+import { COLUNAS, COLUNAS_ORGANIZACAO, paraMembro, paraOrganizacao } from "@/data/linhas";
+import type { MembroEquipe, Organizacao } from "@/domain/tipos";
 import { lerConfiguracao, type Configuracao } from "./config";
 import { clienteServico, clienteSessao, type ClienteServico } from "./supabase";
 
-export interface Organizacao {
-  id: string;
-  name: string;
-  timezone: string;
-}
+export type { Organizacao };
 
 /** Organização configurada no .env (CRM_ORGANIZACAO_SLUG). */
 export async function buscarOrganizacao(banco: ClienteServico, config: Configuracao): Promise<Organizacao | null> {
   const { data, error } = await banco
     .from("organizations")
-    .select("id, name, timezone")
+    .select(COLUNAS_ORGANIZACAO)
     .eq("slug", config.organizacao)
     .maybeSingle();
   if (error) throw new Error(`Falha ao ler a organização (código ${error.code ?? "desconhecido"}).`);
-  return data;
+  return data ? paraOrganizacao(data as unknown as Record<string, unknown>) : null;
 }
 
 /**

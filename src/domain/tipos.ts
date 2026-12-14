@@ -6,10 +6,16 @@
 export type Perfil = "gestor" | "medico" | "recepcao";
 export type SituacaoAcesso = "pendente" | "convidado" | "ativo" | "suspenso";
 
+export type ModoIdentidade = "simular" | "aplicar" | "desligada";
+
 export interface Organizacao {
   id: string;
   name: string;
   timezone: string;
+  /** Modo da regra de junção de fichas duplicadas. */
+  identity_mode: ModoIdentidade;
+  /** DDD usado quando o telefone chega sem DDD. */
+  default_area_code: string;
 }
 
 export interface MembroEquipe {
@@ -49,13 +55,17 @@ export interface Paciente {
   opt_out_at: string | null;
   created_at: string;
   deleted_at: string | null;
+  /** Preenchido quando a ficha foi unida a outra (ela some das listas). */
+  absorbed_at: string | null;
+  merged_into_id: string | null;
 }
 
 export type TipoEventoLinhaDoTempo =
   | "contato"
   | "consulta"
   | "tarefa"
-  | "funil";
+  | "funil"
+  | "juncao";
 
 export interface EventoLinhaDoTempo {
   id: string;

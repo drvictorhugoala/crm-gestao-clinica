@@ -19,7 +19,7 @@ export interface Contexto {
 
 function semDados(nome = "", fuso = "America/Sao_Paulo"): DadosRecortados {
   return {
-    organizacao: { id: "", name: nome, timezone: fuso },
+    organizacao: { id: "", name: nome, timezone: fuso, identity_mode: "desligada", default_area_code: "" },
     equipe: [], pessoas: [], medicos: [], salas: [], pacientes: [], eventos: [],
     etapas: [], cards: [], consultas: [], tarefas: [],
   };

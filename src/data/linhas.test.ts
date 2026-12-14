@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paraEtapa, paraMedico, paraMembro, paraPaciente } from "./linhas";
+import { paraEtapa, paraMedico, paraMembro, paraOrganizacao, paraPaciente } from "./linhas";
 
 describe("conversão das linhas do banco", () => {
   it("médico: o nome do banco vira o nome da tela", () => {
@@ -19,6 +19,11 @@ describe("conversão das linhas do banco", () => {
     expect(p.payer).toBe("");
     expect(p.tags).toEqual([]);
     expect(p.deleted_at).toBeNull();
+  });
+
+  it("organização: modo desconhecido vira desligada (na dúvida, não une nada)", () => {
+    expect(paraOrganizacao({ id: "o1", name: "C", timezone: "America/Sao_Paulo", identity_mode: "aplicar", default_area_code: "61" }).identity_mode).toBe("aplicar");
+    expect(paraOrganizacao({ id: "o1", name: "C", timezone: "America/Sao_Paulo", identity_mode: "outro", default_area_code: "61" }).identity_mode).toBe("desligada");
   });
 
   it("etapa: prazo vazio continua vazio", () => {

@@ -1,10 +1,15 @@
 import { Suspense } from "react";
 import Carregando from "../_componentes/carregando";
 import Link from "next/link";
+import { buscarFichas } from "@/domain/identidade";
+import { podeAcessar } from "@/domain/recorte";
 import { formatarTelefone } from "@/domain/telefone";
 import { carregarContexto } from "@/server/contexto";
+import { Campo, BotaoEnviar, Formulario } from "../_componentes/formulario";
 import { mapasDeNomes } from "../_componentes/nomes";
-import { AcessoIndisponivel, BotaoFuturo, Selo, Titulo, Vazio } from "../_componentes/ui";
+import { AcessoIndisponivel, Selo, Titulo, Vazio } from "../_componentes/ui";
+import { novoContato } from "./acoes";
+import { Busca } from "./busca";
 
 async function PacientesConteudo({ searchParams }: PageProps<"/pacientes">) {
   const ctx = await carregarContexto();
@@ -15,30 +20,59 @@ async function PacientesConteudo({ searchParams }: PageProps<"/pacientes">) {
   const busca = typeof sp.busca === "string" ? sp.busca.trim() : "";
 
   const etapaDe = new Map(dados.cards.map((c) => [c.patient_id, nomes.etapa.get(c.stage_id)?.name]));
-  const termo = busca.toLocaleLowerCase("pt-BR");
-  const lista = dados.pacientes
-    .filter((p) => !termo || p.full_name.toLocaleLowerCase("pt-BR").includes(termo))
+  const lista = buscarFichas(dados.pacientes, busca, dados.organizacao.default_area_code)
+    .slice()
     .sort((a, b) => a.full_name.localeCompare(b.full_name, "pt-BR"));
+  const veDuplicadas = podeAcessar(membro.role, "duplicadas");
 
   return (
     <div>
       <Titulo
         titulo="Pacientes"
-        descricao={membro.role === "medico" ? "Você vê só os seus pacientes." : `${dados.pacientes.length} fichas (fictícias).`}
-        acoes={<BotaoFuturo etapa={5}>Novo contato</BotaoFuturo>}
+        descricao={membro.role === "medico" ? "Você vê só os seus pacientes." : `${dados.pacientes.length} fichas.`}
+        acoes={
+          veDuplicadas ? (
+            <Link href="/pacientes/duplicadas" className="rounded-full px-3 py-1.5 text-sm font-medium text-marca-azul ring-1 ring-marca-azul/20 hover:bg-white">
+              Duplicadas e revisão
+            </Link>
+          ) : null
+        }
       />
-      <form action="/pacientes" className="mb-4 flex gap-2">
-        <input
-          name="busca"
-          defaultValue={busca}
-          placeholder="Buscar por nome"
-          className="w-72 rounded-full border border-marca-azul/10 bg-white px-3 py-1.5 text-sm"
-        />
-        <button type="submit" className="rounded-full bg-marca-azul px-3 py-1.5 text-sm text-white">
-          Buscar
-        </button>
-        <p className="self-center text-xs text-marca-azul-medio">Busca por telefone e busca enquanto digita chegam na Etapa 5.</p>
-      </form>
+
+      <details className="mb-4 rounded-[20px] border border-marca-azul/10 bg-white p-4">
+        <summary className="cursor-pointer text-sm font-medium text-marca-azul">Novo contato</summary>
+        <p className="mt-2 text-xs text-marca-azul-medio">
+          Antes de criar, o sistema procura a mesma pessoa pelo e-mail e depois pelo telefone. Nome igual nunca une fichas.
+        </p>
+        <Formulario acao={novoContato} className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Campo nome="nome" rotulo="Nome" />
+          <Campo nome="telefone" rotulo={`Telefone (sem DDD, vale o ${dados.organizacao.default_area_code})`} tipo="tel" obrigatorio={false} />
+          <Campo nome="email" rotulo="E-mail" tipo="email" obrigatorio={false} />
+          <Campo nome="forma" rotulo="Forma de atendimento">
+            <input name="forma" list="formas" defaultValue="Particular" className="rounded-lg border border-marca-azul/20 bg-white px-3 py-2 text-marca-azul" />
+            <datalist id="formas">
+              <option value="Particular" />
+            </datalist>
+          </Campo>
+          {membro.role !== "medico" ? (
+            <Campo nome="medico" rotulo="Médico">
+              <select name="medico" defaultValue="" className="rounded-lg border border-marca-azul/20 bg-white px-3 py-2 text-marca-azul">
+                <option value="">Sem médico definido</option>
+                {dados.medicos.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.nome}
+                  </option>
+                ))}
+              </select>
+            </Campo>
+          ) : null}
+          <div className="sm:col-span-2">
+            <BotaoEnviar>Salvar contato</BotaoEnviar>
+          </div>
+        </Formulario>
+      </details>
+
+      <Busca inicial={busca} />
 
       {lista.length === 0 ? (
         <Vazio>Nenhuma ficha encontrada.</Vazio>

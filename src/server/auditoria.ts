@@ -11,7 +11,11 @@ export type AcaoAuditada =
   | "reativacao"
   | "mudanca_perfil"
   | "login_bloqueado"
-  | "acesso_negado";
+  | "acesso_negado"
+  | "juncao"
+  | "juncao_desfeita"
+  | "identidade_config"
+  | "importacao";
 
 export interface EventoAuditoria {
   organizationId: string;

@@ -8,7 +8,7 @@ const diasAtras = (d: number) => new Date(agora.getTime() - d * 86400_000).toISO
 const paciente = (criado: string): Paciente => ({
   id: criado, organization_id: "o", full_name: "Fictício", phone_e164: null, email_key: null, payer: "Particular",
   origin: "Teste", tags: [], doctor_id: null, owner_id: null, consent_whatsapp_at: null, opt_out_at: null,
-  created_at: criado, deleted_at: null,
+  created_at: criado, deleted_at: null, absorbed_at: null, merged_into_id: null,
 });
 const consulta = (dias: number, status: Consulta["status"]): Consulta => ({
   id: `${dias}${status}`, patient_id: "p", doctor_id: "m", room_id: null, starts_at: diasAtras(dias), ends_at: diasAtras(dias), kind: "Teste", status,

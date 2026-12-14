@@ -9,6 +9,7 @@ import type {
   EventoLinhaDoTempo,
   Medico,
   MembroEquipe,
+  Organizacao,
   Paciente,
   Perfil,
   SituacaoAcesso,
@@ -39,7 +40,7 @@ export const COLUNAS = {
   staff_members: "id, organization_id, full_name, email, role, status, doctor_id",
   rooms: "id, name",
   patients:
-    "id, organization_id, full_name, phone_e164, email_key, payer, origin, tags, doctor_id, owner_id, consent_whatsapp_at, opt_out_at, created_at, deleted_at",
+    "id, organization_id, full_name, phone_e164, email_key, payer, origin, tags, doctor_id, owner_id, consent_whatsapp_at, opt_out_at, created_at, deleted_at, absorbed_at, merged_into_id",
   timeline_events: "id, patient_id, kind, summary, actor_id, created_at",
   funnel_stages: "id, name, position, sla_hours, is_won, is_lost",
   funnel_cards:
@@ -81,6 +82,23 @@ export function paraPaciente(l: Linha): Paciente {
     opt_out_at: dataOuNulo(l.opt_out_at),
     created_at: data(l.created_at),
     deleted_at: dataOuNulo(l.deleted_at),
+    absorbed_at: dataOuNulo(l.absorbed_at),
+    merged_into_id: textoOuNulo(l.merged_into_id),
+  };
+}
+
+/** Colunas da organização que as telas e as ações usam. */
+export const COLUNAS_ORGANIZACAO = "id, name, timezone, identity_mode, default_area_code";
+
+export function paraOrganizacao(l: Linha): Organizacao {
+  const modo = texto(l.identity_mode);
+  return {
+    id: texto(l.id),
+    name: texto(l.name),
+    timezone: texto(l.timezone),
+    // Valor desconhecido vira "desligada": na dúvida, a regra não une nada.
+    identity_mode: modo === "simular" || modo === "aplicar" || modo === "desligada" ? modo : "desligada",
+    default_area_code: texto(l.default_area_code),
   };
 }
 

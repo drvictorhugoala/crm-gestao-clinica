@@ -18,6 +18,10 @@ const ROTULO_ACAO: Record<string, string> = {
   mudanca_perfil: "Mudança de perfil",
   login_bloqueado: "Login bloqueado",
   acesso_negado: "Acesso negado",
+  juncao: "Junção de fichas",
+  juncao_desfeita: "Junção desfeita",
+  identidade_config: "Regra de identidade alterada",
+  importacao: "Importação de pacientes",
 };
 
 async function AuditoriaConteudo() {

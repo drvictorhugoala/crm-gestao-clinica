@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { gerarDadosFicticios } from "@/data/ficticio";
-import { podeAcessar, recortarPorPerfil } from "./recorte";
+import { podeAcessar, podeVerPaciente, recortarPorPerfil } from "./recorte";
 import type { MembroEquipe } from "./tipos";
 
 const agora = new Date("2031-03-11T15:00:00Z");
@@ -67,9 +67,44 @@ describe("recortarPorPerfil", () => {
     expect(r.pacientes.some((p) => p.id === "p01")).toBe(false);
     expect(r.cards.some((c) => c.patient_id === "p01")).toBe(false);
   });
+
+  it("ficha absorvida numa junção não aparece para nenhum perfil", () => {
+    const comAbsorvida = {
+      ...dados,
+      pacientes: dados.pacientes.map((p) =>
+        p.id === "p01" ? { ...p, absorbed_at: agora.toISOString(), merged_into_id: "p02" } : p,
+      ),
+    };
+    for (const id of ["eq-paulo", "eq-marina", "eq-helena"]) {
+      const r = recortarPorPerfil(comAbsorvida, pessoa(id));
+      expect(r.pacientes.some((p) => p.id === "p01")).toBe(false);
+    }
+  });
+});
+
+describe("podeVerPaciente", () => {
+  const ficha = { organization_id: "org-aurora", doctor_id: "med-helena", deleted_at: null, absorbed_at: null };
+  it("gestor e recepção veem; médico só a sua", () => {
+    expect(podeVerPaciente(pessoa("eq-paulo"), ficha)).toBe(true);
+    expect(podeVerPaciente(pessoa("eq-marina"), ficha)).toBe(true);
+    expect(podeVerPaciente(pessoa("eq-helena"), ficha)).toBe(true);
+    expect(podeVerPaciente(pessoa("eq-bruno"), ficha)).toBe(false);
+  });
+  it("acesso não ativo, outra clínica, ficha excluída ou absorvida: nega", () => {
+    expect(podeVerPaciente(pessoa("eq-joana"), ficha)).toBe(false);
+    expect(podeVerPaciente(pessoa("eq-paulo"), { ...ficha, organization_id: "outra" })).toBe(false);
+    expect(podeVerPaciente(pessoa("eq-paulo"), { ...ficha, deleted_at: "2026-12-01T00:00:00Z" })).toBe(false);
+    expect(podeVerPaciente(pessoa("eq-paulo"), { ...ficha, absorbed_at: "2026-12-01T00:00:00Z" })).toBe(false);
+  });
 });
 
 describe("podeAcessar", () => {
+  it("duplicadas: gestor e recepção, médico não", () => {
+    expect(podeAcessar("gestor", "duplicadas")).toBe(true);
+    expect(podeAcessar("recepcao", "duplicadas")).toBe(true);
+    expect(podeAcessar("medico", "duplicadas")).toBe(false);
+  });
+
   it("equipe, auditoria e financeiro são só do gestor", () => {
     for (const area of ["equipe", "auditoria", "financeiro", "contratos"] as const) {
       expect(podeAcessar("gestor", area)).toBe(true);

@@ -3,6 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import type { DadosCrm } from "@/domain/recorte";
 import {
   COLUNAS,
+  COLUNAS_ORGANIZACAO,
+  paraOrganizacao,
   paraCard,
   paraConsulta,
   paraEtapa,
@@ -61,7 +63,7 @@ export function criarRepositorioSupabase(config: {
     async carregarDados(): Promise<DadosCrm> {
       const { data: org, error } = await banco
         .from("organizations")
-        .select("id, name, timezone")
+        .select(COLUNAS_ORGANIZACAO)
         .eq("slug", config.organizacao)
         .maybeSingle();
       if (error) throw new Error(`Falha ao ler a organização (código ${error.code ?? "desconhecido"}).`);
@@ -81,7 +83,7 @@ export function criarRepositorioSupabase(config: {
         ]);
 
       return {
-        organizacao: { id: org.id, name: org.name, timezone: org.timezone },
+        organizacao: paraOrganizacao(org as unknown as Linha),
         equipe: equipe.map(paraMembro),
         medicos: medicos.map(paraMedico),
         salas: salas.map((l) => ({ id: String(l.id), name: String(l.name) })),
