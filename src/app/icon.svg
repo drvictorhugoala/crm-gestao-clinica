@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 946 1380" width="946" height="1380" id="logo-icone-color" data-name="logo-icone-color">
+<title>logo-icone-color</title>
+<g id="marca-h" data-name="marca-h">
+  <path id="haste-vertical" data-name="haste-vertical" fill="#3B4259" d="M562,598 L632,489.5 L632,1380 L562,1380 Z"/>
+  <path id="travessao" data-name="travessao" fill="#3B4259" d="M70,825 H632 V894 H70 Z"/>
+  <path id="haste-esquerda" data-name="haste-esquerda" fill="#BF8E63" d="M0,462 H70 V1380 H0 Z"/>
+  <path id="diagonal-a" data-name="diagonal-a" fill="#BF8E63" d="M927,0 L944.7,11.4 L62.7,1380 L37.7,1380 Z"/>
+</g>
+</svg>

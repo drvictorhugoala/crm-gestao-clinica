@@ -1,0 +1,11 @@
+Nome;Celular;E-mail;Convênio;Médico;CPF;Observação clínica
+Paciente Importado Um;(61) 99111-0001;importado1@exemplo.test;Particular;Dra. Helena Lima;000.000.000-00;texto que nunca é lido
+Paciente Importado Dois;9911-0002;;Convênio Exemplo;Dr. Bruno Teixeira;;
+Paciente Importado Dois Repetido;(61) 99911-0002;importado2@exemplo.test;Convênio Exemplo;;;
+Beatriz T. (já existe);(11) 90000-0001;;Particular;;;
+Nome diferente mesmo e-mail;;paciente02@exemplo.test;Particular;;;
+Paciente Sem Telefone;;importado6@exemplo.test;;;;
+Paciente Telefone Ruim;123;importado7@exemplo.test;Particular;;;
+;(61) 99111-0008;;Particular;;;
+Paciente Médico Desconhecido;(61) 99111-0009;;Particular;Dr. Fulano Inventado;;
+"Paciente; com ponto e vírgula";(61) 3333-0010;;Particular;;;
